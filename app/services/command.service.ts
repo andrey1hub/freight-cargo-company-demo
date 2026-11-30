@@ -1,22 +1,22 @@
-import { Injectable } from '@angular/core';
+import { Service, inject } from '@angular/core';
 
 import { AbstractStorageService } from './abstract-storage.service';
 import { DataService } from './data.service';
-import { Command } from 'src/app/models/command.public';
+import { Command } from '@app/models/command.public';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class CommandService extends AbstractStorageService {
-  static DATA_TYPE_DB: string = 'db'
-  static DATA_TYPE_STRING: string = 'string'
+  public static DATA_TYPE_DB: string = 'db'
+  public static DATA_TYPE_STRING: string = 'string'
 
-  static COMMAND_GENERATE: string = 'generate'
-  static COMMAND_DUMP: string = 'dump'
-  static COMMAND_RESTORE: string = 'restore'
-  static COMMAND_RESET: string = 'reset'
+  public static COMMAND_GENERATE: string = 'generate'
+  public static COMMAND_DUMP: string = 'dump'
+  public static COMMAND_RESTORE: string = 'restore'
+  public static COMMAND_RESET: string = 'reset'
 
-  constructor(private dataService: DataService) {
+  private dataService: DataService = inject(DataService)
+
+  constructor() {
     super()
   }
 

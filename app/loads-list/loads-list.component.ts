@@ -1,28 +1,40 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
-import { LoadService } from 'src/app/services/load.service';
-import { LoadEntryFullData } from 'src/app/models/load-entry-full-data.public';
-import { FilterLoadsData } from 'src/app/models/filter-loads-data.system';
-import { appData } from 'src/app/data/app';
+import { LoadsService } from '@app/services/loads.service';
+import { LoadsEntryFullData } from '@app/models/loads-entry-full-data.public';
+import { FilterLoadsFullData } from '@app/models/filter-loads-full-data.public';
+import { appData } from '@app/data/app-data';
+import { LoadsFilterComponent } from './loads-filter/loads-filter.component';
+import { TitlePipe } from '@app/pipes/title.pipe';
+import { UtilityService } from '@app/services/utility.service';
 
 @Component({
+  imports: [
+    DatePipe,
+    RouterLink,
+    LoadsFilterComponent,
+    TitlePipe
+  ],
   selector: 'app-loads-list',
   templateUrl: './loads-list.component.html',
-  styleUrls: ['./loads-list.component.scss']
+  styleUrls: ['./loads-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class LoadsListComponent implements OnInit {
-  loads: Array<LoadEntryFullData>
-  loadInStorageStatusId: string = '1'
-  loadsHandler: Function = (loadsData: Array<LoadEntryFullData>) => { this.loads = loadsData }
-  staticData = appData.loadsList
+  private loadsService: LoadsService = inject(LoadsService)
+  protected loads = signal<Array<LoadsEntryFullData>>([])
+  protected readonly loadInStorageStatusId = '1'
+  protected readonly staticData = UtilityService.uniqueCopy(appData.loadsList)
 
-  constructor(private loadService: LoadService) { }
+  constructor() { }
 
   ngOnInit(): void {
-    this.loadService.readLoadsList(this.loadsHandler)
+    this.loadsService.readLoadsList((loadsData: Array<LoadsEntryFullData>) => { this.loads.set(loadsData) })
   }
-  filterLoadsList(filterData: FilterLoadsData): void {
-    if (this.loads) this.loadService.getFilteredLoadsList(this.loadsHandler, filterData)
+  filterLoadsList(filterData: FilterLoadsFullData): void {
+    this.loads.set(this.loadsService.getFilteredLoadsList(filterData))
   }
 
 }

@@ -1,44 +1,48 @@
-<h3>{{ staticData.header }} <span *ngIf="loads" class="badge badge-light">{{ loads.length }}</span></h3>
-<app-loads-filter (filterEvent)="filterLoadsList($event)"></app-loads-filter>
+<h3>{{ staticData.header }} @if (loads(); as loadsData) {
+  <span class="badge text-bg-light">{{ loadsData.length }}</span>
+}</h3>
+<app-loads-filter (filterSignal)="filterLoadsList($event)"></app-loads-filter>
 <div class="container-xl pt-2">
   <div class="row">
     <div class="col-3 col-md-2 px-0">
-      <div class="text-truncate font-weight-bolder pr-1" title="{{ staticData.id }}">{{ staticData.id }}</div>
+      <div class="text-truncate fw-bolder pe-1" title="{{ staticData.id }}">{{ staticData.id }}</div>
     </div>
     <div class="col-2 px-0">
-      <div class="text-truncate font-weight-bolder pr-1" title="{{ staticData.formed }}">{{ staticData.formed }}</div>
+      <div class="text-truncate fw-bolder pe-1" title="{{ staticData.formed }}">{{ staticData.formed }}</div>
     </div>
     <div class="col-2 px-0">
-      <div class="text-truncate font-weight-bolder pr-1" title="{{ staticData.from }}">{{ staticData.from }}</div>
+      <div class="text-truncate fw-bolder pe-1" title="{{ staticData.from }}">{{ staticData.from }}</div>
     </div>
     <div class="col-2 px-0">
-      <div class="text-truncate font-weight-bolder pr-1" title="{{ staticData.to }}">{{ staticData.to }}</div>
+      <div class="text-truncate fw-bolder pe-1" title="{{ staticData.to }}">{{ staticData.to }}</div>
     </div>
     <div class="col-2 px-0">
-      <div class="text-truncate font-weight-bolder pr-1" title="{{ staticData.service }}">{{ staticData.service }}</div>
+      <div class="text-truncate fw-bolder pe-1" title="{{ staticData.service }}">{{ staticData.service }}</div>
     </div>
     <div class="col-1 col-md-2 px-0">
-      <div class="text-truncate font-weight-bolder pr-1" title="{{ staticData.packaging }}">{{ staticData.packaging }}</div>
+      <div class="text-truncate fw-bolder pe-1" title="{{ staticData.packaging }}">{{ staticData.packaging }}</div>
     </div>
   </div>
-  <div *ngFor="let load of (loads && loads.reverse())" class="row{{ load.status.id === loadInStorageStatusId ? '' : ' font-weight-light text-muted' }}">
-    <div class="col-3 col-md-2 px-0">
-      <div class="text-truncate pr-1 py-1" title="{{ load.id }}"><a routerLink="/loads/{{ load.id }}">{{ load.id }}</a></div>
+  @for (load of (loads().slice().reverse()); track load.id) {
+    <div class="row{{ load.status.id === loadInStorageStatusId ? '' : ' fw-light text-muted' }}">
+      <div class="col-3 col-md-2 px-0">
+        <div class="text-truncate pe-1 py-1" title="{{ load.id }}"><a routerLink="/loads/{{ load.id }}">{{ load.id }}</a></div>
+      </div>
+      <div class="col-2 px-0">
+        <div class="text-truncate pe-1 py-1" title="{{ load.formed | date: 'short' }}">{{ load.formed | date: 'short' }}</div>
+      </div>
+      <div class="col-2 px-0">
+        <div class="text-truncate pe-1 py-1" title="{{ load.fromDepartment | title }}">{{ load.fromDepartment | title }}</div>
+      </div>
+      <div class="col-2 px-0">
+        <div class="text-truncate pe-1 py-1" title="{{ load.toDepartment | title }}">{{ load.toDepartment | title }}</div>
+      </div>
+      <div class="col-2 px-0">
+        <div class="text-truncate pe-1 py-1" title="{{ load.service | title }}">{{ load.service | title }}</div>
+      </div>
+      <div class="col-1 col-md-2 px-0">
+        <div class="text-truncate pe-1 py-1" title="{{ load.packaging | title }}">{{ load.packaging | title }}</div>
+      </div>
     </div>
-    <div class="col-2 px-0">
-      <div class="text-truncate pr-1 py-1" title="{{ load.formed | date: 'short' }}">{{ load.formed | date: 'short' }}</div>
-    </div>
-    <div class="col-2 px-0">
-      <div class="text-truncate pr-1 py-1" title="{{ load.fromDepartment | title }}">{{ load.fromDepartment | title }}</div>
-    </div>
-    <div class="col-2 px-0">
-      <div class="text-truncate pr-1 py-1" title="{{ load.toDepartment | title }}">{{ load.toDepartment | title }}</div>
-    </div>
-    <div class="col-2 px-0">
-      <div class="text-truncate pr-1 py-1" title="{{ load.service | title }}">{{ load.service | title }}</div>
-    </div>
-    <div class="col-1 col-md-2 px-0">
-      <div class="text-truncate pr-1 py-1" title="{{ load.packaging | title }}">{{ load.packaging | title }}</div>
-    </div>
-  </div>
+  }
 </div>

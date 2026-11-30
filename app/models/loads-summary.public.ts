@@ -3,7 +3,7 @@ export interface LoadsSummary {
   totalInStorage: number
   totalWeight: number
   totalVolume: number
-  totalByDepartment: any
-  totalByService: any
-  totalByPackaging: any
+  totalByDepartment: {[departmentId: string]: number}
+  totalByService: {[serviceId: string]: number}
+  totalByPackaging: {[packagingId: string]: number}
 }

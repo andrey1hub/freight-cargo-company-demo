@@ -5,6 +5,7 @@ export interface FormItemRangeData extends FormItemData {
   rowClasses: string
   labelClasses: string
   inputClasses: string
+  rangeClasses: string
   min: number
   max: number
 }

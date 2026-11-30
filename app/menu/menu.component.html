@@ -1,3 +1,5 @@
 <menu class="btn-group btn-group-lg mb-4" role="group" aria-label="Menu">
-  <a *ngFor="let item of menu?.stack" routerLink="{{ item.link }}" class="btn btn-secondary" [class.active]="menu.linksStatus[item.id]" (click)="menu.setLinkActive(item.id)">{{ item.label }}</a>
+  @for (item of menu?.stack; track item) {
+    <a routerLink="{{ item.link }}" class="btn btn-secondary" [class.active]="menu.linksStatus[item.id]" (click)="menu.setLinkActive(item.id)">{{ item.label }}</a>
+  }
 </menu>

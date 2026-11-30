@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ItemCheckboxComponent } from './item-checkbox.component';
 
@@ -6,15 +6,22 @@ describe('ItemCheckboxComponent', () => {
   let component: ItemCheckboxComponent;
   let fixture: ComponentFixture<ItemCheckboxComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ ItemCheckboxComponent ]
-    })
-    .compileComponents();
-  }));
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ItemCheckboxComponent]
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemCheckboxComponent);
+    fixture.componentRef.setInput('data', {
+      disabled: false,
+      required: false,
+      property: 'enabled',
+      classes: '',
+      label: 'Enabled',
+      rowClasses: ''
+    });
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

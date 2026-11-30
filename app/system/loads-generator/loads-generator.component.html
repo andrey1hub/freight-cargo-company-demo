@@ -1,7 +1,7 @@
 <h5 class="sub-header pt-2">{{ staticData.header }}</h5>
 <form [formGroup]="form" (ngSubmit)="onFormSubmit()">
   <div class="container-xl">
-    <app-item-datepicker [data]="formedSpan" (controlOutputEvent)="addFormControl($event)"></app-item-datepicker>
+    <app-item-datepicker [data]="formedSpan" (controlOutputSignal)="addFormControl($event)"></app-item-datepicker>
     <div class="row">
       <div class="col-4 col-sm-3 col-md-2">&nbsp;</div>
       <div class="col-8 col-sm-9 col-md-10 mb-3 px-0">
@@ -12,10 +12,12 @@
       </div>
     </div>
     <div class="row">
-      <app-item-input-text *ngFor="let item of inputsData" class="{{ item.classes }}" [data]="item" (controlOutputEvent)="addFormControl($event)"></app-item-input-text>
+      @for (item of inputsData; track item) {
+        <app-item-input-text class="{{ item.classes }}" [data]="item" (controlOutputSignal)="addFormControl($event)"></app-item-input-text>
+      }
     </div>
     <div class="w-50 pt-3 mx-auto">
-      <button type="submit" [disabled]="!form.valid" class="btn btn-success btn-lg w-100">{{ staticData.bttnSubmit }}</button>
+      <button type="submit" [disabled]="!!settings()?.firstRunOfApp || form.invalid" class="btn btn-success btn-lg w-100">{{ staticData.bttnSubmit }}</button>
     </div>
   </div>
 </form>

@@ -1,41 +1,47 @@
-import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 
-import { appData } from 'src/app/data/app';
-import { ConfirmDialogComponent } from 'src/app/mat/confirm-dialog/confirm-dialog.component';
-import { CommandService } from 'src/app/services/command.service';
-import { SettingsService } from 'src/app/services/settings.service';
+import { appData } from '@app/data/app-data';
+import { ConfirmDialogComponent } from '@app/mat/confirm-dialog/confirm-dialog.component';
+import { CommandService } from '@app/services/command.service';
+import { SettingsService } from '@app/services/settings.service';
+import { LoadsService } from '@app/services/loads.service';
+import { LoadsFilterService } from '@app/services/loads-filter.service';
 
 @Component({
+  imports: [
+    ReactiveFormsModule
+  ],
   selector: 'app-export-import-db',
   templateUrl: './export-import-db.component.html',
-  styleUrls: ['./export-import-db.component.scss']
+  styleUrls: ['./export-import-db.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ExportImportDbComponent implements OnInit {
-  staticData = appData.systemDb
-  exportFileName: string = ''
-  importFileName: string = ''
-  importFile: File
-  dbRevision: string = ''
+  private commandService: CommandService = inject(CommandService)
+  private settingsService: SettingsService = inject(SettingsService)
+  private loadsService: LoadsService = inject(LoadsService)
+  private loadsFilterService: LoadsFilterService = inject(LoadsFilterService)
 
-  showExportErrorMsg: boolean = false
-  showImportErrorMsg: boolean = false
-  showImportSuccessMsg: boolean = false
+  protected staticData = appData.systemDb
+  protected exportFileName = signal('')
+  protected importFileName = signal('')
+  private importFile!: File | null
+  protected dbRevision: string = ''
 
-  formImport: FormGroup
+  protected showExportErrorMsg = signal(false)
+  protected showImportErrorMsg = signal(false)
+  protected showImportSuccessMsg = signal(false)
 
-  constructor(
-    public dialog: MatDialog,
-    private commandService: CommandService,
-    private settingsService: SettingsService
-  ) { }
+  protected formImport = new UntypedFormGroup({ file: new UntypedFormControl('', Validators.required) })
+
+  constructor(public dialog: MatDialog) { }
 
   ngOnInit(): void {
-    let scope: ExportImportDbComponent = this
     this.commandService.execCommand(
       (response: string) => {
-        this.exportFileName = response
+        this.exportFileName.set(response)
         this.dbRevision = response.split('-')[3]
       },
       CommandService.DATA_TYPE_STRING,
@@ -45,21 +51,21 @@ export class ExportImportDbComponent implements OnInit {
       }
     )
 
-    this.formImport = new FormGroup({
-      file: new FormControl('', Validators.required)
-    })
     this.formImport.valueChanges.subscribe({
-      next(newValue: { file: string }) {
-        scope.importFile = newValue.file && (document.getElementById('import-file') as HTMLInputElement).files[0] || null
-        scope.importFileName = scope.importFile && (scope.importFile.name + ', ' + scope.importFile.size + ' bytes') || ''
+      next: (newValue: { file: string }) => {
+        this.importFile = newValue.file && (document.getElementById('import-file') as HTMLInputElement).files?.[0] || null
+        this.importFileName.set(this.importFile && (this.importFile.name + ', ' + this.importFile.size + ' bytes') || '')
       }
     })
   }
   clearMessages(): void {
-    this.showExportErrorMsg = false
-    this.showImportErrorMsg = false
-    this.showImportSuccessMsg = false
+    this.showExportErrorMsg.set(false)
+    this.showImportErrorMsg.set(false)
+    this.showImportSuccessMsg.set(false)
   }
+  /**
+   * TODO: Disable export and reset of DB for first run of app
+   */
   exportDb(): void {
     this.commandService.execCommand(
       (response: boolean | string) => {
@@ -69,14 +75,14 @@ export class ExportImportDbComponent implements OnInit {
           this.clearMessages()
 
           file.setAttribute('href', 'data:text/json;charset=utf-8,' + encodeURIComponent(response))
-          file.setAttribute('download', this.exportFileName)
+          file.setAttribute('download', this.exportFileName())
           file.style.display = 'none'
           document.body.appendChild(file)
           file.click()
           document.body.removeChild(file)
         } else {
           this.clearMessages()
-          this.showExportErrorMsg = true
+          this.showExportErrorMsg.set(true)
         }
       },
       CommandService.DATA_TYPE_DB,
@@ -87,15 +93,16 @@ export class ExportImportDbComponent implements OnInit {
     )
   }
   importDb(): void {
-    this.importFile.text().then((dump: string) => {
+    this.importFile?.text().then((dump: string) => {
       this.commandService.execCommand(
         (response: boolean) => {
           this.clearMessages()
           if (response) {
-            this.showImportSuccessMsg = true
+            this.showImportSuccessMsg.set(true)
             this.formImport.setValue({ file: '' })
+            this.settingsService.triggerUpdate()
           } else {
-            this.showImportErrorMsg = true
+            this.showImportErrorMsg.set(true)
           }
         },
         CommandService.DATA_TYPE_DB,
@@ -119,7 +126,10 @@ export class ExportImportDbComponent implements OnInit {
             (isReset: boolean) => {
               if (isReset) {
                 dialogRef.close()
+                this.loadsService.setStorageEmpty()
+                this.loadsFilterService.setStorageEmpty()
                 this.settingsService.clearSettings()
+                this.settingsService.triggerUpdate()
               }
             },
             CommandService.DATA_TYPE_DB,

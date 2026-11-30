@@ -1,6 +1,6 @@
-import { FormControl } from '@angular/forms';
+import { UntypedFormControl } from '@angular/forms';
 
 export interface ItemFormControl {
-  instance: FormControl
+  instance: UntypedFormControl
   name: string
 }

@@ -1,9 +1,21 @@
 <h3>{{ staticData.header }}</h3>
 <div class="container-xl pt-2">
-  <div *ngFor="let row of mainTextItemsData" class="row">
-    <app-main-item *ngFor="let item of row" class="{{ item.classes }}" [data]="item" value="{{ mainData && (item.hasTitle && (mainData[item.valueId] | title) || mainData[item.valueId]) }}" units="{{ mainData && mainData.unitsSystem && item.unitsType && unitsData[mainData.unitsSystem.id][item.unitsType] }}"></app-main-item>
-  </div>
-  <div class="row">
-    <app-main-item-selectable *ngFor="let item of mainSelectableItemsData" class="col-sm-4 mb-2" label="{{ item.label }}" [values]="mainData && mainData[item.valuesId]" [options]="mainData && mainData[item.optionsId]"></app-main-item-selectable>
+  @let data = mainData();
+  @for (row of mainTextItemsData; track row) {
+    <div class="row mb-md-1 mb-lg-2 mb-xl-3">
+      @for (item of row; track item) {
+        <app-main-item
+          class="{{ item.classes }}"
+          [data]="item"
+          [value]="item.hasTitle ? (data[item.valueId] | title) : data[item.valueId]"
+          [units]="data.unitsSystem && item.unitsType && unitsData[data.unitsSystem.id][item.unitsType]">
+        </app-main-item>
+      }
+    </div>
+  }
+  <div class="row py-2 bg-secondary bg-opacity-10 rounded">
+    @for (item of mainTablesItemsData; track item) {
+      <app-main-item-table class="col-sm-4 mb-2 mb-sm-0" label="{{ item.label }}" [values]="data[item.valuesId]" [options]="data[item.optionsId]"></app-main-item-table>
+    }
   </div>
 </div>

@@ -1,13 +1,12 @@
-import { TestBed } from '@angular/core/testing';
-
 import { AbstractStorageService } from './abstract-storage.service';
+
+class ConcreteStorageService extends AbstractStorageService {}
 
 describe('AbstractStorageService', () => {
   let service: AbstractStorageService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(AbstractStorageService);
+    service = new ConcreteStorageService();
   });
 
   it('should be created', () => {

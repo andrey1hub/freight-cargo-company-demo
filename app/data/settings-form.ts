@@ -14,7 +14,7 @@ export const settingsForm = {
         disabled: false,
         required: false,
         classes: 'col-6',
-        rowClasses: 'mr-0',
+        rowClasses: 'me-0',
         label: 'Navigate by buttons',
         property: 'loadsNavButtons'
       },
@@ -22,7 +22,7 @@ export const settingsForm = {
         disabled: false,
         required: false,
         classes: 'col-6',
-        rowClasses: 'ml-0',
+        rowClasses: 'ms-0',
         label: 'Navigate by hotkeys',
         property: 'loadsNavHotkeys'
       }
@@ -35,7 +35,7 @@ export const settingsForm = {
         disabled: false,
         required: false,
         classes: 'col-6 col-md-3',
-        rowClasses: 'mr-0 pt-2 mb-3 mb-md-0',
+        rowClasses: 'me-0 pt-2 mb-3 mb-md-0',
         label: 'Open initially',
         property: 'showLoadsFilter'
       },
@@ -43,7 +43,7 @@ export const settingsForm = {
         disabled: false,
         required: false,
         classes: 'col-6 col-md-3',
-        rowClasses: 'ml-0 ml-md-n3 mr-md-0 pt-2 mb-3 mb-md-0',
+        rowClasses: 'ms-0 ms-md-n3 me-md-0 pt-2 mb-3 mb-md-0',
         label: 'Remember query',
         property: 'keepFilterQuery'
       },
@@ -51,7 +51,7 @@ export const settingsForm = {
         disabled: true,
         required: false,
         classes: 'col-6 col-md-3',
-        rowClasses: 'mr-0 mr-md-n3 ml-md-0 pt-2',
+        rowClasses: 'me-0 me-md-n3 ms-md-0 pt-2',
         label: 'Query history',
         property: 'keepFilterHistory'
       }
@@ -61,9 +61,10 @@ export const settingsForm = {
       required: false,
       property: 'filterHistorySize',
       classes: 'col-6 col-md-3',
-      rowClasses: 'ml-0',
-      labelClasses: 'col-7 col-sm-8 pl-0 pt-2',
+      rowClasses: 'ms-0',
+      labelClasses: 'col-7 col-sm-8 ps-0 pt-2',
       inputClasses: 'col-5 col-sm-4 px-0',
+      rangeClasses: 'range-container',
       label: 'History size',
       min: 1,
       max: 100
@@ -74,7 +75,7 @@ export const settingsForm = {
       disabled: false,
       required: true,
       classes: 'col-sm-6 mb-3',
-      rowClasses: 'mr-sm-0 mr-md-n3',
+      rowClasses: 'me-sm-0 me-md-n3',
       label: 'Current department',
       property: 'currentDepartment',
       labelClasses: 'col-5 col-sm-12 col-md-5 px-0 pt-2',
@@ -85,10 +86,10 @@ export const settingsForm = {
       disabled: false,
       required: false,
       classes: 'col-sm-6 mb-3',
-      rowClasses: 'ml-sm-0 ml-md-n3',
+      rowClasses: 'ms-sm-0 ms-md-n3',
       label: 'Units system',
       property: 'unitsSystem',
-      labelClasses: 'col-5 col-sm-12 col-md-5 px-0 pl-md-3 pt-2',
+      labelClasses: 'col-5 col-sm-12 col-md-5 px-0 ps-md-3 pt-2',
       inputClasses: 'col-7 col-sm-12 col-md-7 px-0',
       stackId: 'unitsSystems'
     }

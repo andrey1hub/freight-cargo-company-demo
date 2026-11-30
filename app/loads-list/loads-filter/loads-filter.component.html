@@ -1,16 +1,23 @@
 <div class="container-xl page-controls">
-  <i class="icon-container icon-second material-icons-round border border-secondary rounded" [ngStyle]="{'display': showFilter ? 'block' : 'none'}" (click)="onClearFilter()">
+  <i class="icon-container icon-second material-icons-round border border-secondary rounded" [ngStyle]="{'display': showFilter() ? 'block' : 'none'}" (click)="onClearFilter()">
     <i title="{{ filterControls.clearFilter }}">&#xe5cd;</i>
   </i>
   <i class="icon-container material-icons-round border border-secondary rounded" (click)="onShowToggle()">
-    <i title="{{ filterControls.hideFilter }}" [ngStyle]="{'display': showFilter ? 'block' : 'none'}">&#xe5ce;</i>
-    <i title="{{ filterControls.showFilter }}" [ngStyle]="{'display': showFilter ? 'none' : 'block'}">&#xe5cf;</i>
+    <i title="{{ filterControls.hideFilter }}" [ngStyle]="{'display': showFilter() ? 'block' : 'none'}">&#xe5ce;</i>
+    <i title="{{ filterControls.showFilter }}" [ngStyle]="{'display': showFilter() ? 'none' : 'block'}">&#xe5cf;</i>
   </i>
 </div>
-<div [ngStyle]="{'display': showFilter ? 'block' : 'none'}" class="container-xl pt-2">
+<div [ngStyle]="{'display': showFilter() ? 'block' : 'none'}" class="container-xl pt-2">
   <div class="row">
-    <app-item-input-text class="{{ idFieldData.classes }}" [data]="idFieldData" (controlOutputEvent)="addFormControl($event)"></app-item-input-text>
-    <app-item-datepicker class="{{ formedFieldData.classes }}" [data]="formedFieldData" (controlOutputEvent)="addFormControl($event)"></app-item-datepicker>
-    <app-item-select *ngFor="let item of selectFieldsData" class="{{ item.classes }}" [data]="item" [stack]="selectOptions && selectOptions[item.stackId]" (controlOutputEvent)="addFormControl($event)"></app-item-select>
+    @for (item of checkboxFieldsData; track item) {
+      <app-item-checkbox class="{{ item.classes }}" [data]="item" (controlOutputSignal)="addFormControl($event)"></app-item-checkbox>
+    }
+  </div>
+  <div class="row">
+    <app-item-input-text class="{{ idFieldData.classes }}" [data]="idFieldData" (controlOutputSignal)="addFormControl($event)"></app-item-input-text>
+    <app-item-datepicker class="{{ formedFieldData.classes }}" [data]="formedFieldData" (controlOutputSignal)="addFormControl($event)"></app-item-datepicker>
+    @for (item of selectFieldsData; track item) {
+      <app-item-select class="{{ item.classes }}" [data]="item" [stack]="selectOptions && selectOptions[item.stackId]" (controlOutputSignal)="addFormControl($event)"></app-item-select>
+    }
   </div>
 </div>

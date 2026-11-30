@@ -15,7 +15,7 @@ export const loadsFilterData = {
     label: 'ID',
     property: 'id',
     labelClasses: 'col-4 col-md-12 px-0 pt-2 d-md-none',
-    inputClasses: 'col-8 col-md-12 px-0 pr-3',
+    inputClasses: 'col-8 col-md-12 px-0 pe-3',
     validPattern: '[a-zA-Z_]+',
     placeHolder: 'Filter by ID, case insensitive'
   },
@@ -28,9 +28,9 @@ export const loadsFilterData = {
     label: 'Formed',
     property: 'formedAfter,formedBefore',
     labelClasses: 'col-4 col-md-12 px-0 pt-2 d-md-none',
-    inputClasses: 'col-8 col-md-12 px-0 pr-3',
-    inputStartClasses: 'col-6 float-left pl-0 app-pr-05',
-    inputEndClasses: 'col-6 float-left app-pl-05 pr-0',
+    inputClasses: 'col-8 col-md-12 px-0 pe-3',
+    inputStartClasses: 'col-6 float-start ps-0 app-pr-05',
+    inputEndClasses: 'col-6 float-start app-pl-05 pe-0',
     placeHolderStart: 'After Date',
     placeHolderEnd: 'Before Date'
   },
@@ -44,7 +44,7 @@ export const loadsFilterData = {
       label: 'From',
       property: 'fromDepartment',
       labelClasses: 'col-4 col-md-12 px-0 pt-2 d-md-none',
-      inputClasses: 'col-8 col-md-12 px-0 pr-3',
+      inputClasses: 'col-8 col-md-12 px-0 pe-3',
       stackId: 'departments'
     },
     {
@@ -56,7 +56,7 @@ export const loadsFilterData = {
       label: 'To',
       property: 'toDepartment',
       labelClasses: 'col-4 col-md-12 px-0 pt-2 d-md-none',
-      inputClasses: 'col-8 col-md-12 px-0 pr-3',
+      inputClasses: 'col-8 col-md-12 px-0 pe-3',
       stackId: 'departments'
     },
     {
@@ -68,7 +68,7 @@ export const loadsFilterData = {
       label: 'Service',
       property: 'service',
       labelClasses: 'col-4 col-md-12 px-0 pt-2 d-md-none',
-      inputClasses: 'col-8 col-md-12 px-0 pr-3',
+      inputClasses: 'col-8 col-md-12 px-0 pe-3',
       stackId: 'services'
     },
     {
@@ -80,8 +80,26 @@ export const loadsFilterData = {
       label: 'Packaging',
       property: 'packaging',
       labelClasses: 'col-4 col-md-12 px-0 pt-2 d-md-none',
-      inputClasses: 'col-8 col-md-12 px-0 pr-3',
+      inputClasses: 'col-8 col-md-12 px-0 pe-3',
       stackId: 'packagings'
+    }
+  ],
+  checkboxes: [
+    {
+      disabled: false,
+      required: false,
+      classes: 'col-4 col-sm-6 col-md-2 mb-2',
+      rowClasses: '',
+      label: 'Conveyed',
+      property: 'status0'
+    },
+    {
+      disabled: false,
+      required: false,
+      classes: 'col-8 col-sm-6 col-md-2 mb-2',
+      rowClasses: '',
+      label: 'In storage',
+      property: 'status1'
     }
   ]
 }

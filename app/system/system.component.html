@@ -1,15 +1,19 @@
-<div *ngIf="settings?.firstRunOfApp" class="container-xl pt-2">
-  <h5>{{ staticData.firstRunText[0] + appName + ' ' + appVersion }}</h5>
-  <p>{{ staticData.firstRunText[1] + appName + staticData.firstRunText[2] }}</p>
-  <p>{{ staticData.firstRunText[3] }}</p>
-</div>
+@if (settings()?.firstRunOfApp) {
+  <div class="container-xl py-5">
+    <h1 class="mb-4">{{ staticData.firstRunText[0] }} <span class="text-success">{{ appName }}</span> {{ appVersion }}</h1>
+    <p class="mb-1">{{ staticData.firstRunText[1] + appName + staticData.firstRunText[2] }}</p>
+    <p>{{ staticData.firstRunText[3] }}</p>
+  </div>
+}
 <h3>{{ staticData.header }}</h3>
 <div class="container-xl page-controls">
   <i class="icon-container material-icons-round border border-secondary rounded" (click)="menuShowToggle()">
     <i title="{{ staticData.menu }}">&#xe5d2;</i>
   </i>
-  <div class="dropdown-menu" [ngStyle]="{'display': menuShow ? 'block' : 'none'}">
-    <a *ngFor="let item of menu?.stack" class="dropdown-item" routerLink="{{ item.link }}" [class.active]="menu.linksStatus[item.id]" (click)="menuShowToggle(item.id)">{{ item.label }}</a>
+  <div class="dropdown-menu" [ngStyle]="{'display': menuShow() ? 'block' : 'none'}">
+    @for (item of menu?.stack; track item) {
+      <a class="dropdown-item" routerLink="{{ item.link }}" [class.active]="menu.linksStatus[item.id]" (click)="menuShowToggle(item.id)">{{ item.label }}</a>
+    }
   </div>
 </div>
 <router-outlet></router-outlet>

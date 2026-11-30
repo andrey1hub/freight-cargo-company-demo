@@ -1,18 +1,16 @@
-import { Injectable } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { MockBackendService } from 'src/app/mock-backend/mock-backend.service';
-import { EntryData } from 'src/app/models/entry-data.public';
-import { LoadEntryData } from 'src/app/models/load-entry-data.public';
-import { SettingEntryData } from 'src/app/models/setting-entry-data.public';
-import { Command } from 'src/app/models/command.public';
-import { LoadsSummary } from 'src/app/models/loads-summary.public';
-import { Data } from 'src/app/models/data.public';
-import { LoadEntryFullData } from '../models/load-entry-full-data.public';
+import { DatabaseApiService } from '@app/database-api-service/database-api.service';
+import { EntryData } from '@app/models/entry-data.public';
+import { LoadsEntryData } from '@app/models/loads-entry-data.public';
+import { SettingsEntryData } from '@app/models/settings-entry-data.public';
+import { Command } from '@app/models/command.public';
+import { LoadsSummary } from '@app/models/loads-summary.public';
+import { Data } from '@app/models/data.public';
+import { LoadsEntryFullData } from '../models/loads-entry-full-data.public';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class DataService {
   private static DATA_ACTION_EXECCOMM: string = 'execcomm'
 
@@ -21,26 +19,28 @@ export class DataService {
   private static DATA_ACTION_UPDATE: string = 'update'
   private static DATA_ACTION_DELETE: string = 'delete'
 
-  static ENTITY_SUMMARY: string = 'summary'
-  static ENTITY_COLLECTION: string = 'collection'
-  static ENTITY_ENTRY: string = 'entry'
+  public static ENTITY_SUMMARY: string = 'summary'
+  public static ENTITY_COLLECTION: string = 'collection'
+  public static ENTITY_ENTRY: string = 'entry'
 
-  constructor(private mockBackendService: MockBackendService) { }
+  private databaseApiService: DatabaseApiService = inject(DatabaseApiService)
+
+  constructor() { }
 
   execCommand(type: string, data: Command): Observable<boolean | string> {
-    return new Observable(subscriber => this.mockBackendService.mockRequest(
+    return new Observable(subscriber => this.databaseApiService.dbApiRequest(
       subscriber,
       {
         action: DataService.DATA_ACTION_EXECCOMM,
-        entity: null,
+        entity: '',
         type,
         data
       }
     ))
   }
 
-  createRequest(type: string, entity: string, data: LoadEntryData | Array<SettingEntryData>): Observable<string | Array<string>> {
-    return new Observable(subscriber => this.mockBackendService.mockRequest(
+  createRequest(type: string, entity: string, data: LoadsEntryData | Array<SettingsEntryData>): Observable<string | Array<string>> {
+    return new Observable(subscriber => this.databaseApiService.dbApiRequest(
       subscriber,
       {
         action: DataService.DATA_ACTION_CREATE,
@@ -50,8 +50,8 @@ export class DataService {
       }
     ))
   }
-  readRequest(type: string, entity: string, data: EntryData | null): Observable<Data<LoadEntryFullData | Array<EntryData> | LoadsSummary>> {
-    return new Observable(subscriber => this.mockBackendService.mockRequest(
+  readRequest(type: string, entity: string, data: EntryData | null): Observable<Data<LoadsEntryFullData | Array<EntryData> | LoadsSummary>> {
+    return new Observable(subscriber => this.databaseApiService.dbApiRequest(
       subscriber,
       {
         action: DataService.DATA_ACTION_READ,
@@ -61,8 +61,8 @@ export class DataService {
       }
     ))
   }
-  updateRequest(type: string, entity: string, data: LoadEntryData | Array<SettingEntryData>): Observable<string | Array<string>> {
-    return new Observable(subscriber => this.mockBackendService.mockRequest(
+  updateRequest(type: string, entity: string, data: LoadsEntryData | Array<SettingsEntryData>): Observable<string | Array<string>> {
+    return new Observable(subscriber => this.databaseApiService.dbApiRequest(
       subscriber,
       {
         action: DataService.DATA_ACTION_UPDATE,
@@ -73,7 +73,7 @@ export class DataService {
     ))
   }
   deleteRequest(type: string, data: EntryData): Observable<boolean> {
-    return new Observable(subscriber => this.mockBackendService.mockRequest(
+    return new Observable(subscriber => this.databaseApiService.dbApiRequest(
       subscriber,
       {
         action: DataService.DATA_ACTION_DELETE,

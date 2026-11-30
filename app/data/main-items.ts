@@ -40,7 +40,7 @@ export const mainItemsData = {
       }
     ]
   ],
-  selectable: [
+  tables: [
     {
       label: 'Count by department',
       valuesId: 'totalByDepartment',

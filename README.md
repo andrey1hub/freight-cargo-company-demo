@@ -1,11 +1,5 @@
-Freight Company Demo v1.10.0
-============================
+# Freight & Cargo Company Demo
 
-Software for logging income and outcome loads. All actions are processed on client side since there is no real backend and database. Backend part mocked by MockBackendService and localStorage used as DB.
+This project uses [Angular](https://github.com/angular/angular) version 22.2.3 and [Bootstrap](https://github.com/twbs/bootstrap) version 5.3.8.
 
-Used technologies:
-------------------
-1. Angular v10.0.11
-1. Bootstrap v4.5.2
-
-Released under [MIT](https://github.com/andrey1hub/freight-company-demo/blob/master/LICENSE.md) license.
+Released under [MIT](https://github.com/andrey1hub/freight-cargo-company-demo/blob/master/LICENSE.md) license.

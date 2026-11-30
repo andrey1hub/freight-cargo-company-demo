@@ -1,51 +1,64 @@
-import { Component, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { Component, ChangeDetectionStrategy, signal, inject, OnInit } from '@angular/core';
+import { ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { loadsgenForm } from 'src/app/data/loadsgen-form';
-import { LoadService } from 'src/app/services/load.service';
-import { CommandService } from 'src/app/services/command.service';
-import { FormItemDatepickerData } from 'src/app/models/form-item-datepicker-data.system';
-import { FormItemInputTextData } from 'src/app/models/form-item-input-text-data.system';
-import { ItemFormControl } from 'src/app/models/item-form-control.system';
-import { UtilityService } from 'src/app/services/utility.service';
-import { SettingsListData } from 'src/app/models/settings-list-data.system';
-import { SettingsService } from 'src/app/services/settings.service';
+import { loadsgenForm } from '@app/data/loadsgen-form';
+import { LoadsService } from '@app/services/loads.service';
+import { CommandService } from '@app/services/command.service';
+import { SettingsService } from '@app/services/settings.service';
+import { FormItemDatepickerData } from '@app/models/form-item-datepicker-data.system';
+import { FormItemInputTextData } from '@app/models/form-item-input-text-data.system';
+import { ItemFormControl } from '@app/models/item-form-control.system';
+import { UtilityService } from '@app/services/utility.service';
+import { ItemDatepickerComponent } from '@app/items/item-datepicker/item-datepicker.component';
+import { ItemInputTextComponent } from '@app/items/item-input-text/item-input-text.component';
+import { SettingsListData } from '@app/models/settings-list-data.public';
 
 @Component({
+  imports: [
+    ReactiveFormsModule,
+    ItemDatepickerComponent,
+    ItemInputTextComponent
+  ],
   selector: 'app-loads-generator',
   templateUrl: './loads-generator.component.html',
-  styleUrls: ['./loads-generator.component.scss']
+  styleUrls: ['./loads-generator.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class LoadsGeneratorComponent implements OnInit {
-  staticData = loadsgenForm.static
-  formedSpan: FormItemDatepickerData = UtilityService.uniqueCopy(loadsgenForm.formedSpan)
-  inputsData: Array<FormItemInputTextData> = UtilityService.uniqueCopy(loadsgenForm.inputs)
-  form: FormGroup
-  settings: SettingsListData
+  private settingsService: SettingsService = inject(SettingsService)
+  private commandService: CommandService = inject(CommandService)
+  private loadsService: LoadsService = inject(LoadsService)
+  private router: Router = inject(Router)
 
-  constructor(
-    private settingsService: SettingsService,
-    private commandService: CommandService,
-    private router: Router
-  ) { }
+  protected staticData = UtilityService.uniqueCopy(loadsgenForm.static)
+  protected formedSpan: FormItemDatepickerData = UtilityService.uniqueCopy(loadsgenForm.formedSpan)
+  protected inputsData: Array<FormItemInputTextData> = UtilityService.uniqueCopy(loadsgenForm.inputs)
+  protected settings = signal<SettingsListData | undefined>(undefined)
+  protected form = new UntypedFormGroup({})
+
+  constructor() { }
 
   ngOnInit(): void {
     this.settingsService.readSettings(
       (settingsData: SettingsListData) => {
-        this.settings = settingsData
+        this.settings.set(settingsData)
       }
     )
-
-    this.form = new FormGroup({})
   }
+
   addFormControl(control: ItemFormControl) {
     this.form.addControl(control.name, control.instance)
   }
   onFormSubmit(): void {
     this.commandService.execCommand(
-      (isGenerated: boolean) => { if (isGenerated) this.router.navigate(['loads']) },
-      LoadService.SERVICE_DATA_TYPE,
+      (isGenerated: boolean) => {
+        if (isGenerated) {
+          this.loadsService.setStorageEmpty()
+          this.router.navigate(['loads'])
+        }
+      },
+      LoadsService.SERVICE_DATA_TYPE,
       {
         command: CommandService.COMMAND_GENERATE,
         options: this.form.getRawValue()

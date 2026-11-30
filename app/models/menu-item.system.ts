@@ -1,5 +1,5 @@
 export interface MenuItem {
-  id?: string
+  id: string
   label: string
   link: string
 }

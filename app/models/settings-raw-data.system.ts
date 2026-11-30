@@ -1,7 +1,7 @@
 import { SettingsListIds } from './settings-list-ids.system';
-import { SettingEntryData } from './setting-entry-data.public';
+import { SettingsEntryData } from './settings-entry-data.public';
 
 export interface SettingsRawData {
-  stack: Array<SettingEntryData>
+  stack: Array<SettingsEntryData>
   values: SettingsListIds
 }

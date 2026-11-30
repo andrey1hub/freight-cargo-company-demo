@@ -1,17 +1,15 @@
-import { Component, Input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
-import { MainItemTextData } from 'src/app/models/main-item-text-data.system';
+import { MainItemTextData } from '@app/models/main-item-text-data.system';
 
 @Component({
   selector: 'app-main-item',
   templateUrl: './main-item.component.html',
-  styleUrls: ['./main-item.component.scss']
+  styleUrls: ['./main-item.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class MainItemComponent {
-  @Input() data: MainItemTextData
-  @Input() units: string
-  @Input() value: string
-
-  constructor() { }
-
+  public data = input<MainItemTextData>();
+  public units = input<string>();
+  public value = input<string>();
 }

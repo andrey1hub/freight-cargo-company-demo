@@ -1,28 +1,42 @@
 <h3 class="app-pr-5x2">
-  <span class="text-nowrap d-inline-block mr-2">{{ loadId ? staticData.edit.header : staticData.new.header }}</span>
-  <a *ngIf="loadId" routerLink="/loads/{{ loadId }}" class="text-nowrap d-inline-block">{{ loadId }}</a>
+  <span class="text-nowrap d-inline-block me-2">{{ loadId() ? staticData.edit.header : staticData.new.header }}</span>
+  @if (loadId()) {
+    <a routerLink="/loads/{{ loadId() }}" class="text-nowrap d-inline-block">{{ loadId() }}</a>
+  }
 </h3>
-<app-loads-nav *ngIf="loadId" [edit]="true"></app-loads-nav>
+@if (loadId()) {
+  <app-loads-nav [edit]="true"></app-loads-nav>
+}
 <form [formGroup]="form" (ngSubmit)="onFormSubmit()">
   <div class="container-xl pt-2">
-    <div *ngIf="showErrorMessage" class="alert alert-danger border border-danger app-row">
-      <h5 class="mb-0">
-        <span class="text-nowrap d-inline-block mr-2">{{ staticData.edit.errMessage[0].concat(loadId) }}</span>
-        <span class="text-nowrap d-inline-block">{{ staticData.edit.errMessage[1] }}</span>
-      </h5>
-    </div>
-    <div *ngIf="loadId" class="row">
-      <input type="hidden" formControlName="formed">
-      <app-item-select class="{{ statusControlData.classes }}" [data]="statusControlData" [stack]="options[statusControlData.stackId]" (controlOutputEvent)="addFormControl($event)"></app-item-select>
-    </div>
-    <div *ngFor="let row of selectControlsData" class="row">
-      <app-item-select *ngFor="let item of row" class="{{ item.classes }}" [data]="item" [stack]="options[item.stackId]" (controlOutputEvent)="addFormControl($event)"></app-item-select>
-    </div>
+    @if (showErrorMessage()) {
+      <div class="alert alert-danger border border-danger app-row">
+        <h5 class="mb-0">
+          <span class="text-nowrap d-inline-block me-2">{{ staticData.edit.errMessage[0].concat(loadId()) }}</span>
+          <span class="text-nowrap d-inline-block">{{ staticData.edit.errMessage[1] }}</span>
+        </h5>
+      </div>
+    }
+    @if (loadId()) {
+      <div class="row">
+        <input type="hidden" formControlName="formed">
+        <app-item-select class="{{ statusControlData.classes }}" [data]="statusControlData" [stack]="options[statusControlData.stackId]" (controlOutputSignal)="addFormControl($event)"></app-item-select>
+      </div>
+    }
+    @for (row of selectControlsData; track row) {
+      <div class="row">
+        @for (item of row; track item) {
+          <app-item-select class="{{ item.classes }}" [data]="item" [stack]="options[item.stackId]" (controlOutputSignal)="addFormControl($event)"></app-item-select>
+        }
+      </div>
+    }
     <div class="row">
-      <app-item-input-text *ngFor="let item of inputControlsData" class="{{ item.classes }}" [data]="item" (controlOutputEvent)="addFormControl($event)"></app-item-input-text>
+      @for (item of inputControlsData; track item) {
+        <app-item-input-text class="{{ item.classes }}" [data]="item" (controlOutputSignal)="addFormControl($event)"></app-item-input-text>
+      }
     </div>
-    <div class="w-50 pt-3 pt-sm-0 mx-auto">
-      <button type="submit" [disabled]="!form.valid" class="btn btn-success btn-lg w-100">{{ staticData[loadId ? 'edit' : 'new'].bttnSubmit }}</button>
+    <div class="w-50 pt-3 mx-auto">
+      <button type="submit" [disabled]="form.invalid || form.pristine" class="btn btn-success btn-lg w-100">{{ staticData[loadId() ? 'edit' : 'new'].bttnSubmit }}</button>
     </div>
   </div>
 </form>

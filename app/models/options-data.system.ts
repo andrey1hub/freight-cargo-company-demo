@@ -1,9 +1,10 @@
-import { OptionItemData } from './option-item-data.system';
+import { OptionsEntryData } from './options-entry-data.public';
 
 export interface OptionsData {
-  unitsSystems: Array<OptionItemData>
-  departments: Array<OptionItemData>
-  services: Array<OptionItemData>
-  packagings: Array<OptionItemData>
-  statuses: Array<OptionItemData>
+  [key: string]: Array<OptionsEntryData>
+  unitsSystems: Array<OptionsEntryData>
+  departments: Array<OptionsEntryData>
+  services: Array<OptionsEntryData>
+  packagings: Array<OptionsEntryData>
+  statuses: Array<OptionsEntryData>
 }

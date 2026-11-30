@@ -1,81 +1,92 @@
-// Custom Theming for Angular Material
-// For more information: https://material.angular.io/guide/theming
-@import "~@angular/material/theming";
-// Plus imports for other components in your app.
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
 
-// Include the common styles for Angular Material. We include this here so that you only
-// have to load a single css file for Angular Material in your app.
-// Be sure that you only ever include this mixin once!
-@include mat-core();
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
 
-// Define the palettes for your theme using the Material Design palettes available in palette.scss
-// (imported above). For each palette, you can optionally specify a default, lighter, and darker
-// hue. Available color palettes: https://material.io/design/color/
-$angular-app1-primary: mat-palette($mat-amber);
-$angular-app1-accent: mat-palette($mat-teal, A200, A100, A400);
-
-// The warn palette is optional (defaults to red).
-$angular-app1-warn: mat-palette($mat-red);
-
-// Create the theme object. A theme consists of configurations for individual
-// theming systems such as "color" or "typography".
-$angular-app1-theme: mat-light-theme(
-  (
-    color: (
-      primary: $angular-app1-primary,
-      accent: $angular-app1-accent,
-      warn: $angular-app1-warn,
-    ),
-  )
-);
-
-// Include theme styles for core and each component used in your app.
-// Alternatively, you can import and @include the theme mixins for each component
-// that you are using.
-@include angular-material-theme($angular-app1-theme);
-
-html,
 body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  // background-color: var(--mat-sys-surface);
+  // color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+
+  // Reset the user agent margin.
+  margin: 0;
   height: 100%;
 }
+
 body {
   min-width: 380px;
 }
+
 label {
   margin-bottom: 0;
   line-height: 1;
 }
+
 fieldset {
   padding: 0 1rem 1rem;
 }
+
 legend {
   display: inline-block;
   width: auto;
   max-width: none;
-  padding: 0 0.5rem;
+  padding: 0.5rem 0.5rem 0 0 !important;
   font-size: inherit;
+  font-weight: bold;
 }
+
 .app-row {
   margin-right: -15px;
   margin-left: -15px;
 }
+
 .app-pr-5x2 {
   padding-right: 6rem !important;
 }
+
 .app-pl-05 {
   padding-left: 0.125rem !important;
 }
+
 .app-pr-05 {
   padding-right: 0.125rem !important;
 }
+
 input.mat-input-element {
   margin-top: 0;
 }
+
 .page-controls {
   position: relative;
+
   i {
     font-style: normal;
   }
+
   .icon-container {
     cursor: pointer;
     background-color: #ffffff;
@@ -87,20 +98,25 @@ input.mat-input-element {
     padding: 0;
     text-align: center;
     font-size: 32px;
+
     &.icon-second {
       right: 2.6rem;
     }
+
     &:disabled {
       cursor: default;
     }
   }
+
   .dropdown-menu {
     left: auto;
     right: 0;
     top: -0.5rem;
   }
+
   .dropdown-item {
     padding: 0.5rem 1.5rem;
+
     &.active,
     &:active {
       color: #212529;
@@ -108,6 +124,7 @@ input.mat-input-element {
     }
   }
 }
+
 .sub-header {
   text-transform: uppercase;
   font-weight: 400;

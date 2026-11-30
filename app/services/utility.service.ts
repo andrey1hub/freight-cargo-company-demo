@@ -1,17 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Service, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Subject, Subscription } from 'rxjs';
 
-import { MenuItem } from 'src/app/models/menu-item.system';
-import { MenuBundle } from 'src/app/models/menu-bundle.system';
+import { MenuItem } from '@app/models/menu-item.system';
+import { MenuBundle } from '@app/models/menu-bundle.system';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class UtilityService {
-  static uniqueCopy(data: any): any {
+  public static uniqueCopy(data: any): any {
     return data && JSON.parse(JSON.stringify(data))
   }
-  static buildMenu(data: Array<MenuItem>, initActive?: number): MenuBundle {
-    let menuBundle: any = {
+  public static buildMenu(data: Array<MenuItem>, initActive?: number): MenuBundle {
+    let menuBundle: MenuBundle = {
       stack: data.map(item => ({
         id: item.link.split('/').join('_'),
         label: item.label,
@@ -33,7 +33,7 @@ export class UtilityService {
 
     return menuBundle
   }
-  static parseStringWithParams(string: string, handler: Function): string {
+  public static parseStringWithParams(string: string, handler: Function): string {
     let result: string
     let parsed: Array<string> = string.split(';;;')
     let values: any
@@ -50,5 +50,17 @@ export class UtilityService {
     return result
   }
 
-  constructor() { }
+  private provider = new Subject<KeyboardEvent>()
+
+  constructor() {
+    (inject(DOCUMENT) as Document || (window as Window).document).addEventListener('keyup', e => this.provider.next(e))
+  }
+
+  subscribe(keys: Array<string>, handler: Function): Subscription {
+    return this.provider.subscribe({
+      next: e => {
+        if (keys.includes(e.code) && (e.target as HTMLElement).tagName !== 'INPUT') handler(e)
+      }
+    })
+  }
 }

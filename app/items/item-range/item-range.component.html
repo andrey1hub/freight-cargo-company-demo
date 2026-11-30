@@ -1,9 +1,16 @@
-<div class="row{{ data.rowClasses ? ' ' + data.rowClasses : '' }}">
-  <div class="{{ data.labelClasses }}">
-    <label class="text-muted" for="input-{{ data.property }}">{{ data.label }}:</label>
+<div class="row{{ data().rowClasses ? ' ' + data().rowClasses : '' }}">
+  <div class="{{ data().labelClasses }}">
+    <label [class.text-muted]="control.disabled" for="input-{{ data().property }}">{{ data().label }}:</label>
   </div>
-  <div class="{{ data.inputClasses }}">
-    <app-default-value *ngIf="data.clearable" [controls]="[control]" [defaults]="['']"></app-default-value>
-    <input type="text" class="form-control text-center" id="input-{{ data.property }}" [disabled]="data.disabled">
+  <div class="{{ data().inputClasses }}">
+    @if (data().clearable) {
+      <app-default-value [controls]="[control]" [defaults]="['']"></app-default-value>
+    }
+    <span class="range-value text-center" [class.disabled]="control.disabled" (click)="toggleRange()">{{ value() }}</span>
+    <div class="position-relative">
+      <div [ngStyle]="{ 'display': showRange() ? 'block' : 'none' }" class="{{ data().rangeClasses }}">
+        <input type="range" class="form-range" [formControl]="control" [min]="data().min" [max]="data().max" (blur)="hideRange()">
+      </div>
+    </div>
   </div>
 </div>

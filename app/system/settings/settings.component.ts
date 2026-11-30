@@ -1,62 +1,72 @@
-import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import { NgStyle } from '@angular/common';
+import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 
-import { SettingsService } from 'src/app/services/settings.service';
-import { UtilityService } from 'src/app/services/utility.service';
-import { ItemFormControl } from 'src/app/models/item-form-control.system';
-import { options } from 'src/app/data/options';
-import { OptionsData } from 'src/app/models/options-data.system';
-import { SettingsListData } from 'src/app/models/settings-list-data.system';
-import { SettingsListIds } from 'src/app/models/settings-list-ids.system';
-import { settingsForm } from 'src/app/data/settings-form';
-import { FormItemSelectData } from 'src/app/models/form-item-select-data.system';
-import { SettingEntryData } from 'src/app/models/setting-entry-data.public';
+import { SettingsService } from '@app/services/settings.service';
+import { UtilityService } from '@app/services/utility.service';
+import { ItemFormControl } from '@app/models/item-form-control.system';
+import { options } from '@app/data/options';
+import { OptionsData } from '@app/models/options-data.system';
+import { SettingsListData } from '@app/models/settings-list-data.public';
+import { SettingsListIds } from '@app/models/settings-list-ids.system';
+import { settingsForm } from '@app/data/settings-form';
+import { FormItemSelectData } from '@app/models/form-item-select-data.system';
+import { SettingsEntryData } from '@app/models/settings-entry-data.public';
+import { ItemSelectComponent } from '@app/items/item-select/item-select.component';
+import { ItemCheckboxComponent } from '@app/items/item-checkbox/item-checkbox.component';
+import { ItemRangeComponent } from '@app/items/item-range/item-range.component';
 
 @Component({
+  imports: [
+    NgStyle,
+    ReactiveFormsModule,
+    ItemSelectComponent,
+    ItemCheckboxComponent,
+    ItemRangeComponent
+  ],
   selector: 'app-settings',
   templateUrl: './settings.component.html',
-  styleUrls: ['./settings.component.scss']
+  styleUrls: ['./settings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SettingsComponent implements OnInit {
-  staticData = settingsForm.static
-  groupLoads = UtilityService.uniqueCopy(settingsForm.groupLoads)
-  groupLoadsFilter = UtilityService.uniqueCopy(settingsForm.groupLoadsFilter)
-  selectsData: Array<FormItemSelectData> = UtilityService.uniqueCopy(settingsForm.selects)
-  settings: SettingsListData
-  options: OptionsData = UtilityService.uniqueCopy(options)
-  form: FormGroup
-  showSuccessSavedMsg: boolean
-  showSuccessSetupMsg: boolean
+  private settingsService: SettingsService = inject(SettingsService)
 
-  constructor(private settingsService: SettingsService) { }
+  protected staticData = UtilityService.uniqueCopy(settingsForm.static)
+  protected groupLoads = UtilityService.uniqueCopy(settingsForm.groupLoads)
+  protected groupLoadsFilter = UtilityService.uniqueCopy(settingsForm.groupLoadsFilter)
+  protected selectsData: Array<FormItemSelectData> = UtilityService.uniqueCopy(settingsForm.selects)
+  protected settings = signal<SettingsListData | undefined>(undefined)
+  protected options: OptionsData = UtilityService.uniqueCopy(options)
+  protected form: UntypedFormGroup = new UntypedFormGroup({ validityControl: new UntypedFormControl('', Validators.required) })
+  protected showSuccessSavedMsg = signal(false)
+  protected showSuccessSetupMsg = signal(false)
+
+  constructor() { }
 
   ngOnInit(): void {
     this.settingsService.readSettings(
       (settingsData: SettingsListData) => {
-        this.settings = settingsData
+        this.settings.set(settingsData)
 
         this.form.setValue({
           validityControl: 'done',
-          currentDepartment: this.settings.currentDepartment.id,
-          unitsSystem: this.settings.unitsSystem.id,
-          showLoadsFilter: this.settings.showLoadsFilter,
-          keepFilterQuery: this.settings.keepFilterQuery,
-          keepFilterHistory: this.settings.keepFilterHistory,
-          loadsNavButtons: this.settings.loadsNavButtons,
-          loadsNavHotkeys: this.settings.loadsNavHotkeys
+          currentDepartment: settingsData.currentDepartment.id,
+          unitsSystem: settingsData.unitsSystem.id,
+          showLoadsFilter: settingsData.showLoadsFilter,
+          keepFilterQuery: settingsData.keepFilterQuery,
+          keepFilterHistory: settingsData.keepFilterHistory,
+          loadsNavButtons: settingsData.loadsNavButtons,
+          loadsNavHotkeys: settingsData.loadsNavHotkeys
         })
         this.form.removeControl('validityControl')
 
-        if (!this.settings.firstRunOfApp) {
-          this.form.controls.currentDepartment.disable()
-          this.form.controls.unitsSystem.disable()
+        if (!settingsData.firstRunOfApp) {
+          this.form.controls['currentDepartment'].disable()
+          this.form.controls['unitsSystem'].disable()
         }
       }
     )
-
-    this.form = new FormGroup({
-      validityControl: new FormControl('', Validators.required)
-    })
   }
   addFormControl(control: ItemFormControl) {
     this.form.addControl(control.name, control.instance)
@@ -64,29 +74,32 @@ export class SettingsComponent implements OnInit {
   onFormSubmit() {
     let raw: SettingsListIds = this.form.getRawValue()
 
-    this.showSuccessSavedMsg = false
-    this.showSuccessSetupMsg = false
+    this.showSuccessSavedMsg.set(false)
+    this.showSuccessSetupMsg.set(false)
 
-    if (this.settings.firstRunOfApp) {
+    const settings = this.settings()!
+    if (settings.firstRunOfApp) {
       this.settingsService.createSettings(
         (response: SettingsListData) => {
-          this.showSuccessSetupMsg = true
-          this.settings = response
+          this.showSuccessSetupMsg.set(true)
+          this.settings.set(response)
 
-          if (!this.settings.firstRunOfApp) {
-            this.form.controls.currentDepartment.disable()
-            this.form.controls.unitsSystem.disable()
+          this.settingsService.triggerUpdate()
+
+          if (!response.firstRunOfApp) {
+            this.form.controls['currentDepartment'].disable()
+            this.form.controls['unitsSystem'].disable()
           }
         },
         {
-          stack: this.settings.firstRunOfApp as Array<SettingEntryData>,
+          stack: settings.firstRunOfApp as Array<SettingsEntryData>,
           values: raw
         }
       )
     } else {
       this.settingsService.updateSettings(
         () => {
-          this.showSuccessSavedMsg = true
+          this.showSuccessSavedMsg.set(true)
         },
         raw
       )

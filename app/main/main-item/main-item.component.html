@@ -1,4 +1,6 @@
 <div class="row">
-  <div class="col-6 col-sm-5 pl-0 font-weight-bolder">{{ data.label }}:</div>
-  <div class="col-6 col-sm-7 px-0">{{ value }} {{ units }}<sup *ngIf="data.supSign">{{ data.supSign }}</sup></div>
+  <div class="col-6 col-sm-5 ps-0 fw-bolder">{{ data()?.label }}:</div>
+  <div class="col-6 col-sm-7 px-0">{{ value() }} {{ units() }}@if (data()?.supSign) {
+    <sup>{{ data()?.supSign }}</sup>
+  }</div>
 </div>

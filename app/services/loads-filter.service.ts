@@ -1,29 +1,19 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
 import { AbstractStorageService } from './abstract-storage.service';
-import { FilterLoadsData } from 'src/app/models/filter-loads-data.system';
+import { FilterLoadsFullData } from '@app/models/filter-loads-full-data.public';
 
-interface StoredFilterLoadsData {
-  formedAfter: string | Date
-  formedBefore: string | Date
-  fromDepartment: string
-  id: string
-  packaging: string
-  service: string
-  toDepartment: string
-}
-
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class LoadsFilterService extends AbstractStorageService {
-  static FILTER_AUDIT_TIME: number = 200
-  static FILTER_ANY_OPTION_ID: string = 'filter-any-option'
-  static FILTER_ANY_OPTION_TITLE: string = 'Any'
-  static FILTER_DEFAULT_VALUE: FilterLoadsData = {
+  public static FILTER_AUDIT_TIME: number = 200
+  public static FILTER_ANY_OPTION_ID: string = 'filter-any-option'
+  public static FILTER_ANY_OPTION_TITLE: string = 'Any'
+  public static FILTER_DEFAULT_VALUE: FilterLoadsFullData = {
     id: '',
     formedAfter: null,
     formedBefore: null,
+    status0: true,
+    status1: true,
     fromDepartment: LoadsFilterService.FILTER_ANY_OPTION_ID,
     toDepartment: LoadsFilterService.FILTER_ANY_OPTION_ID,
     service: LoadsFilterService.FILTER_ANY_OPTION_ID,
@@ -33,6 +23,9 @@ export class LoadsFilterService extends AbstractStorageService {
   private static HISTORY_MIN_SIZE: number = 1
   private static HISTORY_MAX_SIZE: number = 100
 
+  /**
+   * TODO: Get rid of or implement filtering history
+   */
   private historySize: number = LoadsFilterService.HISTORY_MIN_SIZE
   private defaultQuery: boolean = false
 
@@ -45,9 +38,13 @@ export class LoadsFilterService extends AbstractStorageService {
       this.historySize = size
     }
   }
-  saveFilterQuery(data: FilterLoadsData): void {
-    let history: Array<StoredFilterLoadsData>
+  saveFilterQuery(data: FilterLoadsFullData): void {
+    let history: Array<FilterLoadsFullData>
 
+    /**
+     * TODO: Implement a better way to check default query
+     *       (Sort property's keys in alphabet order)
+     */
     if (JSON.stringify(data) === JSON.stringify(LoadsFilterService.FILTER_DEFAULT_VALUE)) {
       this.defaultQuery = true
     } else {
@@ -58,25 +55,25 @@ export class LoadsFilterService extends AbstractStorageService {
       this.defaultQuery = false
     }
   }
-  getFilterHistory(): Array<StoredFilterLoadsData> {
-    return this.getStorage() || []
+  getFilterHistory(): Array<FilterLoadsFullData> {
+    return this.getStorage() as Array<FilterLoadsFullData>
   }
-  getFilterQuery(index: number): FilterLoadsData {
-    let history: Array<StoredFilterLoadsData> = this.getFilterHistory()
+  getFilterQuery(index: number): FilterLoadsFullData | null {
+    let history: Array<FilterLoadsFullData> = this.getFilterHistory()
     return history.length && index >= 0 && index < history.length && this.storedDataToData(history[index]) || null
   }
-  getLastFilterQuery(): FilterLoadsData {
+  getLastFilterQuery(): FilterLoadsFullData | null {
     return !this.defaultQuery && this.getFilterQuery(0) || null
   }
 
-  storedDataToData(data: StoredFilterLoadsData): FilterLoadsData {
+  storedDataToData(data: FilterLoadsFullData): FilterLoadsFullData {
     if (typeof data.formedAfter === 'string') {
       data.formedAfter = new Date(data.formedAfter)
     }
     if (typeof data.formedBefore === 'string') {
       data.formedBefore = new Date(data.formedBefore)
     }
-    return data as FilterLoadsData
+    return data
   }
 
 }

@@ -1,16 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-import { appMenu } from 'src/app/data/app-menu';
-import { MenuBundle } from 'src/app/models/menu-bundle.system';
-import { UtilityService } from 'src/app/services/utility.service';
+import { appMenu } from '@app/data/app-menu';
+import { MenuBundle } from '@app/models/menu-bundle.system';
+import { UtilityService } from '@app/services/utility.service';
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-menu',
   templateUrl: './menu.component.html',
-  styleUrls: ['./menu.component.scss']
+  styleUrls: ['./menu.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class MenuComponent {
-  menu: MenuBundle = UtilityService.buildMenu(UtilityService.uniqueCopy(appMenu))
+  protected readonly menu: MenuBundle = UtilityService.buildMenu(UtilityService.uniqueCopy(appMenu))
 
   constructor() { }
 

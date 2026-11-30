@@ -1,48 +1,69 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy, output, signal, inject } from '@angular/core';
+import { NgStyle } from '@angular/common';
+import { UntypedFormGroup } from '@angular/forms';
 import { auditTime } from 'rxjs/operators';
 
-import { UtilityService } from 'src/app/services/utility.service';
-import { loadsFilterData } from 'src/app/data/loads-filter';
-import { FormItemInputTextData } from 'src/app/models/form-item-input-text-data.system';
-import { FormItemSelectData } from 'src/app/models/form-item-select-data.system';
-import { FormItemDatepickerData } from 'src/app/models/form-item-datepicker-data.system';
-import { options } from 'src/app/data/options';
-import { OptionsData } from 'src/app/models/options-data.system';
-import { OptionItemData } from 'src/app/models/option-item-data.system';
-import { ItemFormControl } from 'src/app/models/item-form-control.system';
-import { FilterLoadsData } from 'src/app/models/filter-loads-data.system';
-import { FilterControls } from 'src/app/models/filter-controls.system';
-import { SettingsListData } from 'src/app/models/settings-list-data.system';
-import { SettingsService } from 'src/app/services/settings.service';
-import { LoadsFilterService } from 'src/app/services/loads-filter.service';
+import { UtilityService } from '@app/services/utility.service';
+import { loadsFilterData } from '@app/data/loads-filter';
+import { FormItemInputTextData } from '@app/models/form-item-input-text-data.system';
+import { FormItemSelectData } from '@app/models/form-item-select-data.system';
+import { FormItemDatepickerData } from '@app/models/form-item-datepicker-data.system';
+import { options } from '@app/data/options';
+import { OptionsData } from '@app/models/options-data.system';
+import { OptionsEntryData } from '@app/models/options-entry-data.public';
+import { ItemFormControl } from '@app/models/item-form-control.system';
+import { FilterLoadsFullData } from '@app/models/filter-loads-full-data.public';
+import { FilterControls } from '@app/models/filter-controls.system';
+import { SettingsListData } from '@app/models/settings-list-data.public';
+import { SettingsService } from '@app/services/settings.service';
+import { LoadsFilterService } from '@app/services/loads-filter.service';
+import { FormItemCheckboxData } from '@app/models/form-item-checkbox-data.system';
+import { ItemCheckboxComponent } from '@app/items/item-checkbox/item-checkbox.component';
+import { ItemInputTextComponent } from '@app/items/item-input-text/item-input-text.component';
+import { ItemDatepickerComponent } from '@app/items/item-datepicker/item-datepicker.component';
+import { ItemSelectComponent } from '@app/items/item-select/item-select.component';
 
 @Component({
+  imports: [
+    NgStyle,
+    ItemCheckboxComponent,
+    ItemInputTextComponent,
+    ItemDatepickerComponent,
+    ItemSelectComponent
+  ],
   selector: 'app-loads-filter',
   templateUrl: './loads-filter.component.html',
-  styleUrls: ['./loads-filter.component.scss']
+  styleUrls: ['./loads-filter.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class LoadsFilterComponent implements OnInit {
-  @Output() filterEvent = new EventEmitter<FilterLoadsData>()
+  private settingsService: SettingsService = inject(SettingsService)
+  private loadsFilterService: LoadsFilterService = inject(LoadsFilterService)
 
-  filterControls: FilterControls = UtilityService.uniqueCopy(loadsFilterData.filterControls)
+  /**
+   * TODO: Highlight applied filters
+   * TODO: Disable 'clear filter' button if filter has default value
+   */
+  public filterSignal = output<FilterLoadsFullData>()
 
-  idFieldData: FormItemInputTextData = UtilityService.uniqueCopy(loadsFilterData.id)
-  formedFieldData: FormItemDatepickerData = UtilityService.uniqueCopy(loadsFilterData.formed)
-  selectFieldsData: Array<FormItemSelectData> = UtilityService.uniqueCopy(loadsFilterData.selects)
-  selectOptions: OptionsData = this.getOptionsWithOptionAny(UtilityService.uniqueCopy(options))
+  protected readonly filterControls: FilterControls = UtilityService.uniqueCopy(loadsFilterData.filterControls)
+  protected readonly idFieldData: FormItemInputTextData = UtilityService.uniqueCopy(loadsFilterData.id)
+  protected readonly formedFieldData: FormItemDatepickerData = UtilityService.uniqueCopy(loadsFilterData.formed)
+  protected readonly selectFieldsData: Array<FormItemSelectData> = UtilityService.uniqueCopy(loadsFilterData.selects)
+  protected readonly checkboxFieldsData: Array<FormItemCheckboxData> = UtilityService.uniqueCopy(loadsFilterData.checkboxes)
+  protected readonly selectOptions: OptionsData = this.getOptionsWithOptionAny(UtilityService.uniqueCopy(options))
 
-  form: FormGroup
-  filterData: FilterLoadsData
-  savedFilterData: FilterLoadsData
-  settings: SettingsListData
-  showFilter: boolean
+  private form = new UntypedFormGroup({})
+  private filterData: FilterLoadsFullData = LoadsFilterService.FILTER_DEFAULT_VALUE
+  private savedFilterData: FilterLoadsFullData | null = null
+  private settings: SettingsListData | undefined
+  protected showFilter = signal(false)
 
   private getOptionsWithOptionAny(options: OptionsData): OptionsData {
     let optionsData: any = {}
 
     Object.keys(options).forEach(key => {
-      let stack: Array<OptionItemData> = options[key]
+      let stack: Array<OptionsEntryData> = options[key]
 
       stack.unshift({ id: LoadsFilterService.FILTER_ANY_OPTION_ID, title: LoadsFilterService.FILTER_ANY_OPTION_TITLE })
       optionsData[key] = stack
@@ -51,39 +72,32 @@ export class LoadsFilterComponent implements OnInit {
     return optionsData
   }
 
-  constructor(private settingsService: SettingsService, private loadsFilterService: LoadsFilterService) { }
+  constructor() { }
 
   ngOnInit(): void {
-    let scope: LoadsFilterComponent = this
-
     this.settingsService.readSettings((settingsData: SettingsListData) => {
       this.settings = settingsData
-      this.showFilter = this.settings.showLoadsFilter
+      this.showFilter.set(this.settings.showLoadsFilter)
 
       if (this.settings.keepFilterQuery) {
         this.savedFilterData = this.loadsFilterService.getLastFilterQuery()
       }
 
-      this.form.setValue(this.savedFilterData ? this.savedFilterData : LoadsFilterService.FILTER_DEFAULT_VALUE, { emitEvent: !!this.savedFilterData })
+      this.form.setValue(this.savedFilterData ? this.savedFilterData : this.filterData)
     })
-    this.form = new FormGroup({})
 
     this.form.valueChanges.pipe(auditTime(LoadsFilterService.FILTER_AUDIT_TIME)).subscribe({
-      next(data: FilterLoadsData) {
-        let keys: Array<string> = Object.keys(data)
-        let validFilter: boolean = [
-          keys.every(key => scope.form.controls[key].valid),
-          keys.some(key => !!data[key])
-        ].every(item => item)
+      next: (data: FilterLoadsFullData) => {
+        let validFilter: boolean = Object.keys(data).every(key => this.form.controls[key].valid)
 
         if (
           validFilter &&
-          scope.showFilter &&
-          (!scope.filterData || JSON.stringify(data) !== JSON.stringify(scope.filterData))
+          this.showFilter() &&
+          JSON.stringify(data) !== JSON.stringify(this.filterData)
         ) {
-          scope.filterData = data
-          scope.filterEvent.emit(data)
-          if (scope.settings.keepFilterQuery) scope.loadsFilterService.saveFilterQuery(data)
+          this.filterData = data
+          this.filterSignal.emit(data)
+          if (this.settings?.keepFilterQuery) this.loadsFilterService.saveFilterQuery(data)
         }
       }
     })
@@ -92,8 +106,8 @@ export class LoadsFilterComponent implements OnInit {
     this.form.addControl(control.name, control.instance)
   }
   onShowToggle(): void {
-    this.showFilter = !this.showFilter
-    if (this.showFilter) this.form.setValue(this.filterData ? this.filterData : this.savedFilterData ? this.savedFilterData : LoadsFilterService.FILTER_DEFAULT_VALUE)
+    this.showFilter.update(showFilter => !showFilter)
+    if (this.showFilter()) this.form.setValue(this.filterData ? this.filterData : this.savedFilterData ? this.savedFilterData : LoadsFilterService.FILTER_DEFAULT_VALUE)
   }
   onClearFilter(): void {
     this.form.setValue(LoadsFilterService.FILTER_DEFAULT_VALUE)

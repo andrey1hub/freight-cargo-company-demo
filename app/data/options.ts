@@ -6,7 +6,7 @@ export const options = {
     },
     {
       id: 'inlb',
-      title: 'Inch, Pound'
+      title: 'Cubic Feet, Pound'
     }
   ],
   statuses: [
@@ -22,43 +22,43 @@ export const options = {
   departments: [
     {
       id: '1982543442',
-      title: 'Kyiv No. 1'
+      title: 'Department No. 1'
     },
     {
       id: '2341412442',
-      title: 'Kyiv No. 2'
+      title: 'Department No. 2'
     },
     {
       id: '3252867823',
-      title: 'Kyiv No. 3'
+      title: 'Department No. 3'
     },
     {
       id: '4111232442',
-      title: 'Kyiv No. 4'
+      title: 'Department No. 4'
     },
     {
       id: '5421266896',
-      title: 'Kyiv No. 5'
+      title: 'Department No. 5'
     },
     {
       id: '6789688567',
-      title: 'Kyiv No. 6'
+      title: 'Department No. 6'
     },
     {
       id: '7474574567',
-      title: 'Kyiv No. 7'
+      title: 'Department No. 7'
     },
     {
       id: '8235425236',
-      title: 'Kyiv No. 8'
+      title: 'Department No. 8'
     },
     {
       id: '9214314314',
-      title: 'Kyiv No. 9'
+      title: 'Department No. 9'
     },
     {
       id: '1067457457',
-      title: 'Kyiv No. 10'
+      title: 'Department No. 10'
     }
   ],
   services: [
